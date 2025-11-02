@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisasi Data & Analisis - Sistem Prediksi Ketepatan Pengiriman</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --light-bg: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+        
+        .container-main {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #34495e 100%);
+            color: white;
+            padding: 20px;
+            border: none;
+        }
+        
+        .card-header h3 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 30px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .header-section {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .btn-light {
+            border-radius: 8px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-light:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .nav-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <a href="/" class="btn btn-light nav-button">
+        <i class="fas fa-arrow-left"></i> Kembali ke Form Input
+    </a>
+    
+    <div class="container container-main">
+        <div class="header-section">
+            <h1><i class="fas fa-chart-line"></i> Visualisasi Data & Analisis</h1>
+            <p>Analisis mendalam mengenai data pengiriman dan performa model</p>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-chart-bar"></i> Analisis Data & Visualisasi</h3>
+            </div>
+            <div class="card-body">
+                <!-- Distribusi Ketepatan Waktu Pengiriman -->
+                <div class="chart-container">
+                    <h4 class="mb-3"><i class="fas fa-clock"></i> Distribusi Ketepatan Waktu Pengiriman</h4>
+                    <div id="timeDistribution"></div>
+                </div>
+                
+                <!-- Row untuk Warehouse dan Shipment -->
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="chart-container">
+                            <h4 class="mb-3"><i class="fas fa-warehouse"></i> Distribusi Pesanan per Warehouse Block</h4>
+                            <div id="warehouseChart"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="chart-container">
+                            <h4 class="mb-3"><i class="fas fa-shipping-fast"></i> Distribusi Mode of Shipment</h4>
+                            <div id="shipmentChart"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Customer Rating -->
+                <div class="chart-container">
+                    <h4 class="mb-3"><i class="fas fa-star"></i> Distribusi Customer Rating</h4>
+                    <div id="ratingChart"></div>
+                </div>
+                
+                <!-- Correlation Matrix -->
+                <div class="chart-container">
+                    <h4 class="mb-3"><i class="fas fa-project-diagram"></i> Korelasi antar Fitur Numerik</h4>
+                    <div id="correlationChart"></div>
+                </div>
+                
+                <!-- Feature Importance -->
+                {% if charts.feature_importance %}
+                <div class="chart-container">
+                    <h4 class="mb-3"><i class="fas fa-tasks"></i> Top 10 Fitur Penting dalam Model</h4>
+                    <div id="featureImportance"></div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Render semua grafik interaktif
+        {% if charts.time_distribution %}
+        Plotly.newPlot('timeDistribution', {{ charts.time_distribution|safe }}, {
+            responsive: true
+        });
+        {% endif %}
+        
+        {% if charts.warehouse %}
+        Plotly.newPlot('warehouseChart', {{ charts.warehouse|safe }}, {
+            responsive: true
+        });
+        {% endif %}
+        
+        {% if charts.shipment %}
+        Plotly.newPlot('shipmentChart', {{ charts.shipment|safe }}, {
+            responsive: true
+        });
+        {% endif %}
+        
+        {% if charts.rating %}
+        Plotly.newPlot('ratingChart', {{ charts.rating|safe }}, {
+            responsive: true
+        });
+        {% endif %}
+        
+        {% if charts.correlation %}
+        Plotly.newPlot('correlationChart', {{ charts.correlation|safe }}, {
+            responsive: true
+        });
+        {% endif %}
+        
+        {% if charts.feature_importance %}
+        Plotly.newPlot('featureImportance', {{ charts.feature_importance|safe }}, {
+            responsive: true
+        });
+        {% endif %}
+        
+        // Handle window resize untuk responsiveness
+        window.addEventListener('resize', function() {
+            {% if charts.time_distribution %}
+            Plotly.Plots.resize('timeDistribution');
+            {% endif %}
+            {% if charts.warehouse %}
+            Plotly.Plots.resize('warehouseChart');
+            {% endif %}
+            {% if charts.shipment %}
+            Plotly.Plots.resize('shipmentChart');
+            {% endif %}
+            {% if charts.rating %}
+            Plotly.Plots.resize('ratingChart');
+            {% endif %}
+            {% if charts.correlation %}
+            Plotly.Plots.resize('correlationChart');
+            {% endif %}
+            {% if charts.feature_importance %}
+            Plotly.Plots.resize('featureImportance');
+            {% endif %}
+        });
+    </script>
+</body>
+</html>
+
